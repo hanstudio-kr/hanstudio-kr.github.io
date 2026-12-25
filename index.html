@@ -198,6 +198,7 @@ footer dt,footer p{color:#c3b2b6}
 
 /* 특가 배너 */
 .pop{width:min(1080px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 16px);padding:0;border:0;background:none;color:#fff;overflow:auto}
+.pop:focus{outline:0}
 .pop::backdrop{background:#1d1418cc}
 .shut{position:sticky;top:0;z-index:1;display:block;min-height:48px;margin-left:auto;padding:0 8px;border:0;background:none;color:#fff;font:700 18px var(--body);cursor:pointer}
 .sale{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:32px;padding:36px 40px 44px;overflow:hidden;border-radius:14px;background:var(--red)}
@@ -618,11 +619,12 @@ $("#insta").href = STUDIO.인스타그램;
 $("#insta").hidden = !STUDIO.인스타그램; // 비워 두면 버튼도 숨김
 
 /* ---------- 특가 배너: 내용과 켜고 끄기는 js/config.js ---------- */
-let closed = false; // 닫으면 그 방문 동안은 다시 뜨지 않음
-try { closed = !!sessionStorage.getItem("bannerClosed"); } catch {}
+let closed = false; // 닫은 뒤 우리 페이지끼리 옮겨 다닐 때만 다시 뜨지 않음. 인스타그램·카톡 등 밖에서 들어오면 항상 뜸
+try { closed = document.referrer.startsWith(location.origin + "/") && !!sessionStorage.getItem("bannerClosed"); } catch {}
 if (BANNER.켬 && !closed) {
   const pop = document.createElement("dialog");
   pop.className = "pop";
+  pop.tabIndex = -1;
   pop.setAttribute("aria-label", "오픈 특가 안내");
   pop.innerHTML = `<button class="shut" type="button">닫기 <span aria-hidden="true">✕</span></button>
   <div class="sale">
@@ -636,6 +638,7 @@ if (BANNER.켬 && !closed) {
   pop.onclick = e => { if (e.target === pop) pop.close(); }; // 바깥을 눌러도 닫힘
   pop.onclose = () => { try { sessionStorage.setItem("bannerClosed", "1"); } catch {} pop.remove(); };
   pop.showModal();
+  pop.focus();
 }
 
 /* ---------- 하단 문의 막대(휴대전화): 첫 화면과 문의·하단에서는 숨김 ---------- */
