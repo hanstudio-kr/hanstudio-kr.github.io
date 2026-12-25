@@ -140,10 +140,39 @@ svg text[fill="#fff"]{fill:#fff}
 .steps h3{font-family:var(--title);font-size:23px;font-weight:800}
 .steps p{margin-top:10px}
 
-/* 문의: 양식이 왼쪽 */
+/* 문의: 왼쪽 상담 버튼, 오른쪽 단가표 */
 .talk p{max-width:30em;margin-top:20px;font-size:17px}
-.stamp{display:inline-block;margin-top:36px;padding:14px 18px;border:5px solid #fff;border-radius:14px;font:800 40px/1.1 var(--title);transform:rotate(-7deg)}
-.talk{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.stamp{flex:none;padding:8px 12px;border:4px solid #fff;border-radius:11px;font:800 24px/1.15 var(--title);transform:rotate(-7deg)}
+.talk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:clamp(32px,5vw,72px)}
+.price h3{margin-bottom:16px;font:800 28px/1.3 var(--title);letter-spacing:-.03em}
+.price h4{margin:0}
+.plans{overflow:hidden;border:7px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+.plans>li{display:grid;grid-template-columns:220px minmax(0,1fr)}
+.plans>li+li{border-top:2px solid var(--ink)}
+.fee{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;padding:18px 20px;background:var(--ink);color:#fff}
+.fee h4{font-size:16px;letter-spacing:.12em}
+.fee em{padding:2px 9px;border-radius:5px;background:var(--blush);color:var(--ink);font-size:13px;font-style:normal;font-weight:700}
+.fee small{width:100%;font-size:14px}
+.fee strong{width:100%;font:800 34px/1.2 var(--title);white-space:nowrap}
+.fee i{margin-left:4px;font-size:17px;font-style:normal}
+.what{align-self:center;padding:18px 22px}
+.what b{font:800 19px/1.4 var(--title);letter-spacing:-.03em}
+.what ul{margin-top:6px}
+.what li{position:relative;padding-left:16px;font-size:15px;font-weight:500}
+.what li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.pick{background:#fff2ee}
+.pick .fee{background:var(--red)}
+.pick em{background:#ffd27a}
+.pick .what li::before{background:var(--red)}
+.extra{margin-top:12px;padding:16px;border-radius:14px;background:var(--blush);color:var(--ink)}
+.extra h4{font:800 19px/1.3 var(--title)}
+.extra small{margin-left:4px;color:var(--mute);font:500 14px var(--body)}
+.extra dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.extra dl div{padding:10px 12px;border-radius:8px;background:#fff}
+.extra dt{color:var(--mute);font-size:13px;font-weight:500}
+.extra dd{font:800 19px/1.4 var(--title)}
+.talk .fine{max-width:none;margin-top:12px;font-size:14px}
 .ways{display:grid;gap:12px;max-width:400px;margin-top:32px}
 .ways .btn{min-height:68px;font-size:20px}
 .insta{display:flex;align-items:center;gap:16px;min-height:80px;padding:12px 22px;border-radius:6px;background:#fff;color:var(--ink);line-height:1.45;transition:background .2s}
@@ -166,7 +195,9 @@ footer dt,footer p{color:#c3b2b6}
 
 .dock{display:none}
 
+@media(max-width:1160px){.extra dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){
+  .talk{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps li:nth-child(n){margin-top:0}
   .steps li:nth-child(even){transform:translateY(24px)}
@@ -181,7 +212,6 @@ footer dt,footer p{color:#c3b2b6}
   nav a{justify-content:center;min-height:64px;font-size:18px;border-bottom:1px solid #e6d9d5}
   nav a:nth-child(odd){border-right:1px solid #e6d9d5}
   .copy,.duo,.head,footer .wrap{grid-template-columns:minmax(0,1fr)}
-  .talk{display:block}
   .talk .btn{width:100%}
   .ways{max-width:none}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -196,6 +226,8 @@ footer dt,footer p{color:#c3b2b6}
   .case h3{margin-top:18px}
 }
 @media(max-width:560px){
+  .plans>li{grid-template-columns:minmax(0,1fr)}
+  .fee,.what{padding:16px 18px}
   .tiles,.steps{grid-template-columns:minmax(0,1fr)}
   .tiles li:nth-child(n){flex-direction:row-reverse;gap:16px;min-height:0;align-items:start}
   .tiles svg{flex:none;width:76px;padding:11px;align-self:flex-start}
@@ -386,14 +418,23 @@ footer dt,footer p{color:#c3b2b6}
 <section class="band red" id="contact">
   <div class="wrap talk">
     <div>
-      <h2 class="big">어떤 가게를<br>하고 계세요?</h2>
+      <div class="ask"><h2 class="big">어떤 가게를<br>하고 계세요?</h2><span class="stamp" aria-hidden="true">상담<br>환영</span></div>
       <p>아직 준비된 자료가 없어도 괜찮습니다. 가게 이름과 업종, 필요한 내용만 편하게 알려주세요.</p>
       <div class="ways">
         <a class="btn kakao" id="chat" target="_blank" rel="noopener noreferrer">카카오톡으로 상담하기</a>
         <a class="insta" id="insta" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg><span><b>한스튜디오 인스타그램</b>@hanstudio.web</span></a>
       </div>
     </div>
-    <span class="stamp" aria-hidden="true">상담<br>환영</span>
+    <!-- 단가표: 내용은 js/config.js에서 수정 -->
+    <div class="price" id="price">
+      <h3>홈페이지 제작 단가표</h3>
+      <ul class="plans" id="plans"></ul>
+      <div class="extra">
+        <h4>선택 옵션 <small>추가 비용</small></h4>
+        <dl id="options"></dl>
+      </div>
+      <p class="fine" id="priceNote"></p>
+    </div>
   </div>
 </section>
 </main>
@@ -422,6 +463,18 @@ const STUDIO = {
   사업자등록번호: "",
   주소: "",
 };
+
+// 단가표: 여기만 고치면 첫 페이지와 제작 사례 페이지에 함께 반영됩니다.
+const PLANS = [
+  { name: "STANDARD", tag: "오픈 특가 · 선착순 5건", sub: "", price: "49,000", title: "모바일 최적화 원페이지(1페이지)",
+    items: ["제작 기간 3일 · 수정 1회", "PC·모바일 반응형 + 기본 호스팅 연결"] },
+  { name: "DELUXE", tag: "추천", sub: "원페이지 확장", price: "129,000", title: "원페이지 확장 구성",
+    items: ["업종 맞춤 섹션 + 예약·지도·SNS 연결", "제작 기간 5일 · 수정 2회", "PC·모바일 반응형 + 기본 호스팅 연결"] },
+  { name: "PREMIUM", tag: "", sub: "다중 페이지", price: "249,000", title: "다중 페이지 구성 (최대 3~5페이지)",
+    items: ["업종 맞춤 섹션 + 예약·지도·SNS 연결", "제작 기간 10일 · 수정 3회", "PC·모바일 반응형 + 기본 호스팅 연결"] },
+];
+const OPTIONS = [["추가 수정 1회", "10,000"], ["페이지 추가 (1쪽)", "50,000"], ["원본 소스 코드 제공", "30,000"], ["월 관리 구독 (선택)", "29,000"]];
+const PRICE_NOTE = "도메인 구매 시 연 2만 원대 실비 본인 부담 · 포트폴리오(제작 사례) 비공개 요청 시 사전 협의";
 </script>
 <script>
 // 디자인 시안 목록: 항목을 추가하거나 고치는 곳입니다.
@@ -499,6 +552,13 @@ for (const [k, v] of Object.entries(STUDIO)) {
   d.append(t, c); $("#info").append(d);
 }
 $("#year").textContent = new Date().getFullYear();
+
+/* ---------- 단가표: 내용은 js/config.js ---------- */
+$("#plans").innerHTML = PLANS.map(p => `<li${p.tag === "추천" ? ' class="pick"' : ""}>
+  <div class="fee"><h4>${p.name}</h4>${p.tag ? `<em>${p.tag}</em>` : ""}${p.sub ? `<small>${p.sub}</small>` : ""}<strong>${p.price}<i>원</i></strong></div>
+  <div class="what"><b>${p.title}</b><ul>${p.items.map(x => `<li>${x}</li>`).join("")}</ul></div></li>`).join("");
+$("#options").innerHTML = OPTIONS.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}원</dd></div>`).join("");
+$("#priceNote").textContent = PRICE_NOTE;
 
 /* ---------- 휴대전화 메뉴 ---------- */
 const btn = $("#menuBtn"), nav = $("#nav");
