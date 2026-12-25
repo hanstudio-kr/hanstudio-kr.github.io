@@ -73,9 +73,8 @@ nav a:hover,nav a[aria-current]{box-shadow:inset 0 -4px 0 var(--red)}
 .copy .btn{margin:0 10px 10px 0}
 .wall{--h:clamp(132px,15.5vw,250px);--g:clamp(8px,1vw,16px);padding:clamp(20px,3vw,48px) 0 0}
 .wall-note{padding:12px var(--gut) clamp(24px,2.6vw,40px);color:#fff;font-size:14px;text-align:right}
-.line{display:flex;width:max-content;margin-left:-4vw;animation:flow 70s linear infinite}
+.line{will-change:transform;display:flex;width:max-content;margin-left:-4vw;animation:flow 70s linear infinite}
 .line+.line{margin-top:var(--g);animation-direction:reverse;animation-duration:84s}
-.wall:hover .line{animation-play-state:paused}
 .line>*{flex:none;height:var(--h);margin-right:var(--g);border-radius:clamp(10px,1vw,16px)}
 .line img{width:calc(var(--h)*var(--r,1.4));object-fit:cover;background:#b32414}
 .line b{display:grid;place-items:center;padding:0 clamp(20px,2.4vw,40px);background:var(--c);color:var(--ink);font:800 clamp(26px,3.3vw,52px)/1.2 var(--title);letter-spacing:-.03em;white-space:nowrap}
@@ -195,9 +194,10 @@ svg text[fill="#fff"]{fill:#fff}
 .arrows{display:flex;gap:8px}
 .arrows button{width:48px;height:48px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:700 20px var(--body);cursor:pointer}
 .arrows button:disabled{background:#43343a;color:#8d7b80;cursor:default}
-.rail{position:relative;--edge:max(0px,(100vw - 2*var(--gut) - 1240px)/2);display:flex;gap:24px;margin:24px calc(-1*var(--gut)) 0;padding:4px calc(var(--gut) + max(0px,(100% - 1240px)/2)) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--gut) + var(--edge));scrollbar-color:#7b666d transparent}
+.view{margin:24px calc(-1*var(--gut)) 0;overflow:hidden;overflow:clip}
+.rail{position:relative;--edge:max(0px,(100vw - 2*var(--gut) - 1240px)/2);display:flex;gap:24px;margin:0;padding:4px max(var(--gut),(100% - 1240px)/2) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--gut) + var(--edge));scrollbar-color:#7b666d transparent}
 .rail li{flex:none;width:min(360px,76vw);scroll-snap-align:start}
-.rail.run{scroll-snap-type:none;scrollbar-width:none}
+.rail.run{width:max-content;overflow:visible;scroll-snap-type:none;touch-action:pan-y pinch-zoom;will-change:transform}
 .rail img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 .shot{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:10px;container-type:inline-size;background:var(--c);color:#fff}
 .shot img{position:absolute;inset:0;height:100%;border-radius:0}
@@ -515,59 +515,101 @@ const calm = matchMedia("(prefers-reduced-motion:reduce)");
 const card = w => w.url
   ? `<li><a href="${w.url}" target="_blank" rel="noopener"><img src="${w.image}" alt="${w.name} 홈페이지 첫 화면"><h3>${w.name}<b>제작 사례</b></h3><p>${w.desc}</p></a></li>`
   : `<li><div class="shot ${w.look}" role="img" aria-label="${w.name} 홈페이지 예시 시안" style="--c:${w.color || "none"}"><img src="${w.photo}" alt=""><div class="nav"><strong>${w.name}</strong><span>소개</span><span>안내</span><span>오시는 길</span></div><div class="say"><strong>${w.title}</strong><em>${w.btn}</em></div></div><h3>${w.name}</h3><p>${w.desc}</p></li>`;
-let turn = 0, pos = 0, hold = 0, over = false, near = false, last = 0; // turn: 한 바퀴 길이(0이면 흐르지 않음)
-const measure = () => {
-  const li = rail.children, n = li.length / 3;
-  turn = rail.classList.contains("run") ? li[n].offsetLeft - li[0].offsetLeft : 0;
+/* "전체"는 저절로 흐름: 브라우저의 애니메이션 기능에 맡겨 스크롤 중에도 끊기지 않음. 분류를 고르면 멈춘 목록으로 보여 줌 */
+const SPEED = 38; // 1초에 움직이는 거리(px)
+let run = null, turn = 0, glide = 0; // run: 흐르는 애니메이션, turn: 한 바퀴 길이
+const arrows = () => {
+  $("#prev").disabled = !run && rail.scrollLeft < 4;
+  $("#next").disabled = !run && rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
+};
+const start = (part = 0) => { // part: 한 바퀴 중 어디서 시작할지(0~1)
+  const li = rail.children;
+  turn = li[list.length].offsetLeft - li[0].offsetLeft;
+  run?.cancel();
+  run = rail.animate([{ transform: `translate3d(${-turn}px,0,0)` }, { transform: `translate3d(${-2 * turn}px,0,0)` }], { duration: turn / SPEED * 1000, iterations: Infinity });
+  run.currentTime = part * turn / SPEED * 1000;
+};
+const copy = x => {
+  const c = x.cloneNode(true);
+  c.setAttribute("aria-hidden", "true");
+  c.querySelectorAll("a").forEach(y => y.tabIndex = -1);
+  return c;
 };
 const show = type => {
-  const some = list.filter(w => type === "전체" || w.type === type), run = type === "전체" && !calm.matches;
-  rail.innerHTML = some.map(card).join("");
-  rail.classList.toggle("run", run);
-  if (run) for (let i = 0, one = [...rail.children]; i < 2; i++) one.forEach(x => { // 끊김 없이 이어지도록 두 벌 더
-    const c = x.cloneNode(true);
-    c.setAttribute("aria-hidden", "true");
-    c.querySelectorAll("a").forEach(y => y.tabIndex = -1);
-    rail.append(c);
-  });
-  rail.scrollLeft = pos = 0;
-  document.querySelectorAll("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === type));
-  measure(); arrows();
-};
-const arrows = () => {
-  $("#prev").disabled = rail.scrollLeft < 4;
-  $("#next").disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
-};
-const wait = (ms = 2500) => { hold = performance.now() + ms; }; // 손님이 직접 넘기는 동안은 멈춤
-const flow = now => {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (!near) return;
-  if (turn) {
-    if (over || now < hold || rail.contains(document.activeElement)) pos = rail.scrollLeft;
-    else {
-      pos += dt * 38;
-      if (pos >= turn * 2) pos -= turn;
-      rail.scrollLeft = pos;
-    }
+  cancelAnimationFrame(glide);
+  run?.cancel(); run = null;
+  rail.innerHTML = list.filter(w => type === "전체" || w.type === type).map(card).join("");
+  const go = type === "전체" && !calm.matches;
+  rail.classList.toggle("run", go);
+  rail.scrollLeft = 0;
+  if (go) { // 앞에 한 벌, 뒤에 화면을 채울 만큼 이어 붙임
+    const one = [...rail.children], width = one.length * (one[0].offsetWidth + 24);
+    rail.prepend(...one.map(copy));
+    for (let i = 0; i < Math.ceil(innerWidth / width); i++) rail.append(...one.map(copy));
+    start();
   }
-  requestAnimationFrame(flow);
+  document.querySelectorAll("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === type));
+  arrows();
+};
+const jump = px => { // 흐르는 위치를 px만큼 옮김
+  const all = turn / SPEED * 1000, t = run.currentTime % all + px / SPEED * 1000;
+  run.currentTime = (t % all + all) % all;
+};
+const slide = (px, ms = 450) => { // 부드럽게 옮기기
+  cancelAnimationFrame(glide);
+  let from = performance.now(), done = 0;
+  const tick = now => {
+    if (!run) return;
+    const k = Math.min(1, Math.max(0, (now - from) / ms)), x = px * (1 - (1 - k) ** 3);
+    jump(x - done); done = x;
+    if (k < 1) glide = requestAnimationFrame(tick);
+  };
+  glide = requestAnimationFrame(tick);
 };
 const step = n => {
-  wait();
-  if (turn && rail.scrollLeft >= turn * 1.6) rail.scrollLeft -= turn;
-  rail.scrollBy({ left: n * (rail.firstElementChild.offsetWidth + 24), behavior: calm.matches ? "auto" : "smooth" });
+  const px = n * (rail.firstElementChild.offsetWidth + 24);
+  if (run) slide(px); else rail.scrollBy({ left: px, behavior: calm.matches ? "auto" : "smooth" });
 };
 $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
 rail.onscroll = arrows;
-rail.onpointerenter = e => { over = e.pointerType === "mouse"; };
-rail.onpointerleave = () => { over = false; };
-["touchstart", "touchmove", "wheel", "keydown"].forEach(k => rail.addEventListener(k, () => wait(), { passive: true }));
-addEventListener("resize", () => { measure(); arrows(); });
-new IntersectionObserver(([e]) => { // 보일 때만 흐름
-  const was = near; near = e.isIntersecting;
-  if (near && !was) { last = performance.now(); requestAnimationFrame(flow); }
-}).observe(rail);
+rail.onkeydown = e => {
+  const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (run && n) { e.preventDefault(); step(n); }
+};
+/* 휴대폰에서 옆으로 밀 때만 손가락을 따라감. 위아래 스크롤은 흐름을 건드리지 않음 */
+let drag = null, moved = false;
+rail.onpointerdown = e => { moved = false; if (run && e.pointerType !== "mouse") drag = { x: e.clientX, at: e.clientX, v: 0, t: e.timeStamp }; };
+rail.onpointermove = e => {
+  if (!drag || !run) return;
+  if (!moved && Math.abs(e.clientX - drag.x) < 8) return;
+  if (!moved) { moved = true; cancelAnimationFrame(glide); run.pause(); }
+  const dx = drag.at - e.clientX;
+  drag.v = dx / Math.max(1, e.timeStamp - drag.t);
+  jump(dx); drag.at = e.clientX; drag.t = e.timeStamp;
+};
+const drop = () => {
+  if (drag && moved && run) { run.play(); if (Math.abs(drag.v) > .1) slide(Math.max(-600, Math.min(600, drag.v * 260)), 600); }
+  drag = null;
+};
+addEventListener("pointerup", drop);
+addEventListener("pointercancel", drop);
+rail.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+/* 키보드(Tab)로 제작 사례 링크에 왔을 때만 그 자리를 보여 주며 멈춤 */
+rail.addEventListener("focusin", e => {
+  const li = e.target.closest("li");
+  if (!run || !li || !e.target.matches(":focus-visible")) return;
+  run.pause(); run.currentTime = (li.offsetLeft - rail.children[list.length].offsetLeft) / SPEED * 1000;
+});
+rail.addEventListener("focusout", () => run?.play());
+addEventListener("resize", () => {
+  if (run && Math.abs(rail.children[list.length].offsetLeft - rail.children[0].offsetLeft - turn) > 1) start(run.currentTime / (turn / SPEED * 1000) % 1);
+  arrows();
+});
+calm.onchange = () => show("전체");
+new IntersectionObserver(([e], o) => { // 처음 보이는 순간 첫 제작 사례부터 시작
+  if (e.isIntersecting) { if (run) run.currentTime = 0; o.disconnect(); }
+}).observe(rail.parentElement);
 $("#filters").innerHTML = ["전체", ...new Set([...list].sort((a, b) => !!a.url - !!b.url).map(w => w.type))].map(t => `<button type="button">${t}</button>`).join("");
 $("#filters").onclick = e => { if (e.target.matches("button")) show(e.target.textContent); };
 show("전체");
