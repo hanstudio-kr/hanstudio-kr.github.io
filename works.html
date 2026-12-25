@@ -117,19 +117,31 @@ svg text[fill="#fff"]{fill:#fff}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0608b8,#0a060826 75%),linear-gradient(#0a060880,#0a060800 40%)}
 .pc{display:flex;flex-direction:column}
 .pc .pic{flex:1 0 31cqw}
-.book,.rooms,.info{flex:none}
+.info{flex:none}
 .pc .pic img{position:absolute;inset:0;height:100%}
 .pic>:not(img){position:absolute;z-index:1;left:4cqw}
 .gnb{top:2.2cqw;right:4cqw;display:flex;gap:3cqw;align-items:baseline;font-size:max(9px,1.9cqw)}
 .gnb b{margin-right:auto;font:800 max(12px,2.7cqw)/1.3 var(--title)}
 .pic>strong{bottom:6.5cqw;font:800 5.2cqw/1.3 var(--title);letter-spacing:-.03em}
-.book{position:relative;z-index:2;display:flex;margin:-3.6cqw 4cqw 0;border-radius:6px;background:#fff;box-shadow:0 4px 16px #1d141830;font-size:max(8px,1.6cqw);overflow:hidden}
-.book span{flex:1;padding:1.4cqw 2cqw;color:var(--mute)}
-.book b,.info b{display:block;color:var(--ink);font-size:1.15em}
+.info b{display:block;color:var(--ink);font-size:1.15em}
 .info b{color:#f6efe4}
-.book em{display:grid;place-items:center;padding:0 3.4cqw;background:var(--red);color:#fff;font-size:1.15em}
-.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;padding:2.6cqw 4cqw;font-size:max(9px,1.8cqw);font-weight:700}
-.rooms img{height:15cqw;margin-bottom:.8cqw;border-radius:4px}
+.stay .pic{overflow:hidden;background:#16202a}
+.stay .pic img{object-position:82% 60%;animation:stay 21s linear infinite;animation-delay:-1.6s}
+.stay .pic img:nth-child(2){animation-delay:-15.6s}
+.stay .pic img:nth-child(3){animation-delay:-8.6s}
+@keyframes stay{0%{opacity:0;transform:scale(1)}7%,33.3%{opacity:1}40.3%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
+.greet{bottom:max(38px,10cqw)}
+.greet strong{display:block;font:800 max(20px,5cqw)/1.3 var(--title);letter-spacing:-.03em}
+.greet p{margin-top:1cqw;font-size:max(9px,1.9cqw)}
+.greet em{display:inline-block;margin:1.8cqw 1.4cqw 0 0;padding:1.1cqw 3cqw;border-radius:99px;background:var(--red);font-size:max(9px,1.8cqw)}
+.greet em+em{background:#fff;color:var(--ink)}
+.pic>.waves{left:0;right:0;bottom:-1px;height:max(30px,7.6cqw)}
+.waves i{position:absolute;left:0;bottom:0;width:200%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q75 2 150 20T300 20T450 20T600 20V41H0Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/50% 100%;opacity:.3;animation:flow 11s linear infinite}
+.waves i:nth-child(2){height:78%;opacity:.5;animation-duration:17s;animation-direction:reverse}
+.waves i:nth-child(3){height:56%;opacity:1;animation-duration:23s}
+.stay .info{border:0;padding:1.4cqw 0 2.4cqw;color:var(--mute);font-size:max(9px,1.8cqw)}
+.stay .info b{color:var(--ink)}
+.stay .info span+span{border-color:#e6dadd}
 .food{background:#060606;color:#f6efe4}
 .food .pic{flex-basis:50cqw;overflow:hidden}
 .food .pic::after{background:linear-gradient(90deg,#060606 30%,#06060600 52%),linear-gradient(#060606b0,#06060600 24%)}
@@ -156,6 +168,7 @@ svg text[fill="#fff"]{fill:#fff}
 .list p{display:flex;justify-content:space-between;padding:4cqw 0;border-top:1px solid #eadfe1;font-size:7.6cqw}
 .list span{font-weight:700}
 .list em{display:block;margin-top:4cqw;padding:4cqw;border-radius:8px;background:var(--ink);color:#fff;font-size:7.6cqw;text-align:center}
+@media(min-width:821px){.tiles>li:nth-child(-n+2) .demo{height:410px}.two .ph .pic img{height:410px}}
 .redo{display:flex;gap:5%;align-items:flex-start}
 .redo small{display:inline-block;margin-bottom:10px;padding:3px 12px;border-radius:99px;background:#fff;font-size:13px;font-weight:700}
 .redo .old small{background:#8f1d0f;color:#fff}
@@ -376,7 +389,7 @@ footer dt,footer p{color:#c3b2b6}
 }
 @media(max-width:380px){.logo{--l:40px}.cta{padding:0 12px}}
 @media(max-width:350px){.deal{gap:6px}.deal strong{font-size:23px}.deal a{white-space:nowrap}.deal a span{display:none}}
-@media(prefers-reduced-motion:reduce){.line{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.line,.waves i,.stay .pic img{animation:none}.stay .pic img+img{opacity:0}html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
