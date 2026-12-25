@@ -70,7 +70,15 @@ nav a:hover,nav a[aria-current]{box-shadow:inset 0 -4px 0 var(--red)}
 .copy{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end;max-width:calc(1240px + 2*var(--gut));margin:auto;padding:clamp(40px,5.5vw,84px) var(--gut) clamp(32px,4vw,56px)}
 .copy p{margin-bottom:24px;font-size:17px}
 .copy .btn{margin:0 10px 10px 0}
-.art{display:block;width:100%;height:clamp(330px,40vw,620px)}
+.wall{--h:clamp(132px,15.5vw,250px);--g:clamp(8px,1vw,16px);padding:clamp(20px,3vw,48px) 0 0}
+.wall-note{padding:12px var(--gut) clamp(24px,2.6vw,40px);color:#fff;font-size:14px;text-align:right}
+.line{display:flex;width:max-content;margin-left:-4vw;animation:flow 70s linear infinite}
+.line+.line{margin-top:var(--g);animation-direction:reverse;animation-duration:84s}
+.wall:hover .line{animation-play-state:paused}
+.line>*{flex:none;height:var(--h);margin-right:var(--g);border-radius:clamp(10px,1vw,16px)}
+.line img{width:calc(var(--h)*var(--r,1.4));object-fit:cover;background:#b32414}
+.line b{display:grid;place-items:center;padding:0 clamp(20px,2.4vw,40px);background:var(--c);color:var(--ink);font:800 clamp(26px,3.3vw,52px)/1.2 var(--title);letter-spacing:-.03em;white-space:nowrap}
+@keyframes flow{to{transform:translateX(-50%)}}
 svg text{fill:var(--ink)}
 svg .h{font-family:var(--title);font-weight:800;letter-spacing:-.03em}
 svg .b{font-family:var(--body)}
@@ -282,7 +290,7 @@ footer dt,footer p{color:#c3b2b6}
 }
 @media(max-width:380px){.logo img{height:38px}.cta{padding:0 12px}}
 @media(max-width:350px){.deal{gap:6px}.deal strong{font-size:23px}.deal a{white-space:nowrap}.deal a span{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.line{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -498,6 +506,9 @@ if (BANNER.켬 && !closed) {
   pop.showModal();
   pop.focus();
 }
+
+/* ---------- 첫 화면: 사진 줄을 한 번 더 이어 붙여 끊김 없이 흐르게 함 ---------- */
+document.querySelectorAll(".line").forEach(l => l.append(...[...l.children].map(x => x.cloneNode(true))));
 
 /* ---------- 하단 문의 막대(휴대전화): 첫 화면과 문의·하단에서는 숨김 ---------- */
 const seen = new Set();
