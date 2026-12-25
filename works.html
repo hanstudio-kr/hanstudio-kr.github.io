@@ -100,14 +100,6 @@ svg text[fill="#fff"]{fill:#fff}
 .tiles p{max-width:28em;margin-top:8px}
 
 /* 제작 사례와 시안 */
-.case{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-top:44px;overflow:hidden;border-radius:14px;background:#fff;color:var(--ink)}
-.case img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.case div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(22px,3vw,44px);border-left:1px solid #e6d9d5}
-.case b{padding:5px 14px;border-radius:5px;background:var(--red);color:#fff;font-size:15px}
-.case h3{margin-top:20px;font:800 clamp(32px,4vw,52px)/1.2 var(--title);letter-spacing:-.03em}
-.case p{margin:8px 0 22px;color:var(--mute)}
-.go{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:6px;background:var(--ink);color:#fff;font-weight:700}
-.case:hover .go{background:var(--red)}
 .bar{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:64px}
 .filters{display:flex;flex-wrap:wrap;gap:4px 24px}
 .filters button{min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:#cdbcc0;font:500 17px var(--body);cursor:pointer}
@@ -115,9 +107,13 @@ svg text[fill="#fff"]{fill:#fff}
 .arrows{display:flex;gap:8px}
 .arrows button{width:48px;height:48px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:700 20px var(--body);cursor:pointer}
 .arrows button:disabled{background:#43343a;color:#8d7b80;cursor:default}
-.rail{--edge:max(0px,(100vw - 2*var(--gut) - 1240px)/2);display:flex;gap:24px;margin:24px calc(-1*var(--gut)) 0;padding:4px calc(var(--gut) + var(--edge)) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--gut) + var(--edge));scrollbar-color:#7b666d transparent}
+.rail{--edge:max(0px,(100vw - 2*var(--gut) - 1240px)/2);display:flex;gap:24px;margin:24px calc(-1*var(--gut)) 0;padding:4px calc(var(--gut) + max(0px,(100% - 1240px)/2)) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--gut) + var(--edge));scrollbar-color:#7b666d transparent}
 .rail li{flex:none;width:min(360px,76vw);scroll-snap-align:start}
-.rail svg{display:block;width:100%;border-radius:10px}
+.rail svg,.rail img{display:block;width:100%;border-radius:10px}
+.rail img{aspect-ratio:4/3;object-fit:cover}
+.rail a{display:block}
+.rail a:hover h3{text-decoration:underline;text-underline-offset:5px}
+.rail b{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:5px;background:var(--red);color:#fff;font-size:13px;vertical-align:2px}
 .rail h3{margin-top:14px}
 .rail p,.note{color:#cdbcc0;font-size:15px}
 .under{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:28px}
@@ -248,9 +244,6 @@ footer dt,footer p{color:#c3b2b6}
 @media(max-width:640px){
   .gallery{grid-template-columns:minmax(0,1fr)}
   .phone{display:none}
-  .case{grid-template-columns:minmax(0,1fr)}
-  .case div{border:0}
-  .case h3{margin-top:18px}
 }
 @media(max-width:560px){
   .plans>li{grid-template-columns:minmax(0,1fr)}
@@ -381,13 +374,12 @@ const $ = s => document.querySelector(s);
 
 /* ---------- 제작 사례와 시안(첫 페이지에만 있음): 목록은 js/works.js ---------- */
 if ($("#grid")) {
-const cases = WORKS.filter(w => w.url), samples = WORKS.filter(w => !w.url), rail = $("#grid");
-$("#cases").innerHTML = cases.map(w => `<a class="case" href="${w.url}" target="_blank" rel="noopener">
-  <img src="${w.image}" alt="${w.name} 홈페이지 첫 화면">
-  <div><b>제작 사례</b><h3>${w.name}</h3><p>${w.desc}</p><span class="go">홈페이지 보기</span></div></a>`).join("");
+const rail = $("#grid");
+const list = [...WORKS.filter(w => w.url), ...WORKS.filter(w => !w.url)]; // 실제 제작 사례가 항상 앞
 const show = type => {
-  rail.innerHTML = samples.filter(w => type === "전체" || w.type === type).map(w =>
-    `<li><svg viewBox="0 0 320 240" role="img" aria-label="${w.name} 홈페이지 예시 시안">${w.art}</svg><h3>${w.name}</h3><p>${w.desc}</p></li>`).join("");
+  rail.innerHTML = list.filter(w => type === "전체" || w.type === type).map(w => w.url
+    ? `<li><a href="${w.url}" target="_blank" rel="noopener"><img src="${w.image}" alt="${w.name} 홈페이지 첫 화면"><h3>${w.name}<b>제작 사례</b></h3><p>${w.desc}</p></a></li>`
+    : `<li><svg viewBox="0 0 320 240" role="img" aria-label="${w.name} 홈페이지 예시 시안">${w.art}</svg><h3>${w.name}</h3><p>${w.desc}</p></li>`).join("");
   rail.scrollLeft = 0;
   document.querySelectorAll("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === type));
   arrows();
@@ -401,7 +393,7 @@ $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
 rail.onscroll = arrows;
 addEventListener("resize", arrows);
-$("#filters").innerHTML = ["전체", ...new Set(samples.map(w => w.type))].map(t => `<button type="button">${t}</button>`).join("");
+$("#filters").innerHTML = ["전체", ...new Set([...list].sort((a, b) => !!a.url - !!b.url).map(w => w.type))].map(t => `<button type="button">${t}</button>`).join("");
 $("#filters").onclick = e => { if (e.target.matches("button")) show(e.target.textContent); };
 show("전체");
 
