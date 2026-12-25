@@ -144,7 +144,14 @@ svg text[fill="#fff"]{fill:#fff}
 .talk p{max-width:30em;margin-top:20px;font-size:17px}
 .stamp{display:inline-block;margin-top:36px;padding:14px 18px;border:5px solid #fff;border-radius:14px;font:800 40px/1.1 var(--title);transform:rotate(-7deg)}
 .talk{display:flex;align-items:center;justify-content:space-between;gap:40px}
-.btn.kakao{min-height:68px;margin-top:32px;padding:0 40px;background:#fee500;color:var(--ink);font-size:20px}
+.ways{display:grid;gap:12px;max-width:400px;margin-top:32px}
+.ways .btn{min-height:68px;font-size:20px}
+.insta{display:flex;align-items:center;gap:16px;min-height:80px;padding:12px 22px;border-radius:6px;background:#fff;color:var(--ink);line-height:1.45;transition:background .2s}
+.insta:hover{background:var(--blush)}
+.insta svg{flex:none;color:var(--red)}
+.insta b{display:block;font-size:18px}
+.insta::after{content:"";width:10px;height:10px;margin-left:auto;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.btn.kakao{padding:0 40px;background:#fee500;color:var(--ink)}
 .btn.kakao:hover{background:#f2d900}
 footer dd a{text-decoration:underline;text-underline-offset:4px}
 
@@ -176,6 +183,7 @@ footer dt,footer p{color:#c3b2b6}
   .copy,.duo,.head,footer .wrap{grid-template-columns:minmax(0,1fr)}
   .talk{display:block}
   .talk .btn{width:100%}
+  .ways{max-width:none}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles li:nth-child(n){grid-column:auto;min-height:260px}
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;place-items:center;min-height:56px;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--red);border-top:2px solid #fff;color:#fff;font-weight:700}
@@ -380,7 +388,10 @@ footer dt,footer p{color:#c3b2b6}
     <div>
       <h2 class="big">어떤 가게를<br>하고 계세요?</h2>
       <p>아직 준비된 자료가 없어도 괜찮습니다. 가게 이름과 업종, 필요한 내용만 편하게 알려주세요.</p>
-      <a class="btn kakao" id="chat" target="_blank" rel="noopener noreferrer">카카오톡으로 상담하기</a>
+      <div class="ways">
+        <a class="btn kakao" id="chat" target="_blank" rel="noopener noreferrer">카카오톡으로 상담하기</a>
+        <a class="insta" id="insta" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg><span><b>한스튜디오 인스타그램</b>@hanstudio.web</span></a>
+      </div>
     </div>
     <span class="stamp" aria-hidden="true">상담<br>환영</span>
   </div>
@@ -404,6 +415,7 @@ footer dt,footer p{color:#c3b2b6}
 // 비워 둔 항목은 하단에서 숨겨집니다.
 const STUDIO = {
   카카오톡: "https://pf.kakao.com/_QqlkX/chat",  // 상담용 카카오톡 채널 채팅 주소
+  인스타그램: "https://www.instagram.com/hanstudio.web/",
   대표: "",
   전화: "",
   이메일: "",            // 하단에 표시할 이메일
@@ -480,9 +492,9 @@ for (const [k, v] of Object.entries(STUDIO)) {
   if (!v) continue; // 비워 둔 항목은 숨김
   const d = document.createElement("div"), t = document.createElement("dt"), c = document.createElement("dd");
   t.textContent = k;
-  if (k === "카카오톡") {
+  if (v.startsWith("https://")) {
     const a = document.createElement("a");
-    a.href = v; a.target = "_blank"; a.rel = "noopener"; a.textContent = "1:1 채팅 상담"; c.append(a);
+    a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = k === "카카오톡" ? "1:1 채팅 상담" : "@" + v.split("/")[3]; c.append(a);
   } else c.textContent = v;
   d.append(t, c); $("#info").append(d);
 }
@@ -501,6 +513,8 @@ addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
 /* ---------- 문의: 누르면 카카오톡 채널 채팅이 열립니다 ---------- */
 $("#chat").href = STUDIO.카카오톡;
+$("#insta").href = STUDIO.인스타그램;
+$("#insta").hidden = !STUDIO.인스타그램; // 비워 두면 버튼도 숨김
 
 /* ---------- 하단 문의 막대(휴대전화): 첫 화면과 문의·하단에서는 숨김 ---------- */
 const seen = new Set();
