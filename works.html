@@ -71,12 +71,18 @@ nav a:hover,nav a[aria-current]{box-shadow:inset 0 -4px 0 var(--red)}
 .copy{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end;max-width:calc(1240px + 2*var(--gut));margin:auto;padding:clamp(40px,5.5vw,84px) var(--gut) clamp(32px,4vw,56px)}
 .copy p{margin-bottom:24px;font-size:17px}
 .copy .btn{margin:0 10px 10px 0}
-.wall{--h:clamp(132px,15.5vw,250px);--g:clamp(8px,1vw,16px);padding:clamp(20px,3vw,48px) 0 0}
+/* 필름 띠: 한 칸(.cell)마다 위아래에 구멍 줄과 번호. round라서 칸이 이어져도 구멍 간격이 어긋나지 않음 */
+.cell{position:relative;display:block;padding:var(--s) var(--pad);background:var(--film);box-shadow:1px 0 var(--film)}
+.cell::before,.cell::after{content:"";position:absolute;left:0;right:0;height:var(--s);background:var(--hole) 0 calc(var(--s)*.18)/calc(var(--s)*.5) calc(var(--s)*.38) round no-repeat;color:#ffa632;font:600 max(9px,calc(var(--s)*.27))/1 var(--body,sans-serif);letter-spacing:.08em;white-space:nowrap;text-align:left}
+.cell::before{top:0;padding:calc(var(--s)*.64) 0 0 calc(var(--pad) + 4px);content:"▸ " attr(data-n);content:"▸ " attr(data-n) / ""}
+.cell::after{bottom:0;background-position:0 calc(var(--s)*.44 + var(--s)*.18);background-position:0 78%}
+.wall{--h:clamp(118px,13.4vw,220px);--s:calc(var(--h)*.2);--pad:clamp(4px,.45vw,7px);--film:#170d0b;--hole:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14' preserveAspectRatio='none'%3E%3Crect x='4.5' width='11' height='14' rx='2.6' fill='%23d12f1b'/%3E%3C/svg%3E");padding:clamp(28px,3.6vw,60px) 0 clamp(8px,1.4vw,24px)}
 .wall-note{padding:12px var(--gut) clamp(24px,2.6vw,40px);color:#fff;font-size:14px;text-align:right}
-.line{will-change:transform;display:flex;width:max-content;margin-left:-4vw;animation:flow 70s linear infinite}
-.line+.line{margin-top:var(--g);animation-direction:reverse;animation-duration:84s}
-.line>*{flex:none;height:var(--h);margin-right:var(--g);border-radius:clamp(10px,1vw,16px)}
-.line img{width:calc(var(--h)*var(--r,1.4));object-fit:cover;background:#b32414}
+.line{rotate:-1.3deg;transform-origin:50vw 50%;will-change:transform;display:flex;width:max-content;margin-left:-4vw;animation:flow 70s linear infinite}
+.line+.line{margin-top:clamp(12px,1.4vw,24px);animation-direction:reverse;animation-duration:84s}
+.cell{flex:none}
+.line img,.line b{height:var(--h);border-radius:clamp(3px,.35vw,6px)}
+.line img{display:block;width:calc(var(--h)*var(--r,1.4));object-fit:cover;background:#b32414}
 .line b{display:grid;place-items:center;padding:0 clamp(20px,2.4vw,40px);background:var(--c);color:var(--ink);font:800 clamp(26px,3.3vw,52px)/1.2 var(--title);letter-spacing:-.03em;white-space:nowrap}
 @keyframes flow{to{transform:translateX(-50%)}}
 svg text{fill:var(--ink)}
@@ -198,8 +204,10 @@ svg text[fill="#fff"]{fill:#fff}
 .rail{position:relative;--edge:max(0px,(100vw - 2*var(--gut) - 1240px)/2);display:flex;gap:24px;margin:0;padding:4px max(var(--gut),(100% - 1240px)/2) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--gut) + var(--edge));scrollbar-color:#7b666d transparent}
 .rail li{flex:none;width:min(360px,76vw);scroll-snap-align:start}
 .rail.run{width:max-content;overflow:visible;scroll-snap-type:none;touch-action:pan-y pinch-zoom;will-change:transform}
-.rail img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
-.shot{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:10px;container-type:inline-size;background:var(--c);color:#fff}
+.rail{--s:46px;--pad:6px;--film:#060304;--hole:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14' preserveAspectRatio='none'%3E%3Crect x='4.5' width='11' height='14' rx='2.6' fill='%23f4e3da'/%3E%3C/svg%3E")}
+.rail .cell{margin:0 -12px}
+.rail img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px}
+.shot{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:5px;container-type:inline-size;background:var(--c);color:#fff}
 .shot img{position:absolute;inset:0;height:100%;border-radius:0}
 .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0608b3,#0a060840 58%,#0a060800)}
 .shot.low::after{background:linear-gradient(#0a0608c7,#0a060800 34%,#0a060826 45%,#0a0608d9)}
@@ -515,9 +523,9 @@ if ($("#grid")) {
 const rail = $("#grid");
 const list = [...WORKS.filter(w => w.url), ...WORKS.filter(w => !w.url)]; // 실제 제작 사례가 항상 앞
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
-const card = w => w.url
-  ? `<li><a href="${w.url}" target="_blank" rel="noopener"><img src="${w.image}" alt="${w.name} 홈페이지 첫 화면"><h3>${w.name}<b>제작 사례</b></h3><p>${w.desc}</p></a></li>`
-  : `<li><div class="shot ${w.look}" role="img" aria-label="${w.name} 홈페이지 예시 시안" style="--c:${w.color || "none"}"><img src="${w.photo}" alt=""><div class="nav"><strong>${w.name}</strong><span>소개</span><span>안내</span><span>오시는 길</span></div><div class="say"><strong>${w.title}</strong><em>${w.btn}</em></div></div><h3>${w.name}</h3><p>${w.desc}</p></li>`;
+const card = (w, i) => w.url
+  ? `<li><a href="${w.url}" target="_blank" rel="noopener"><div class="cell" data-n="${i + 1}"><img src="${w.image}" alt="${w.name} 홈페이지 첫 화면"></div><h3>${w.name}<b>제작 사례</b></h3><p>${w.desc}</p></a></li>`
+  : `<li><div class="cell" data-n="${i + 1}"><div class="shot ${w.look}" role="img" aria-label="${w.name} 홈페이지 예시 시안" style="--c:${w.color || "none"}"><img src="${w.photo}" alt=""><div class="nav"><strong>${w.name}</strong><span>소개</span><span>안내</span><span>오시는 길</span></div><div class="say"><strong>${w.title}</strong><em>${w.btn}</em></div></div></div><h3>${w.name}</h3><p>${w.desc}</p></li>`;
 /* "전체"는 저절로 흐름: 브라우저의 애니메이션 기능에 맡겨 스크롤 중에도 끊기지 않음. 분류를 고르면 멈춘 목록으로 보여 줌 */
 const SPEED = 38; // 1초에 움직이는 거리(px)
 let run = null, turn = 0, glide = 0; // run: 흐르는 애니메이션, turn: 한 바퀴 길이
