@@ -253,6 +253,7 @@ svg text[fill="#fff"]{fill:#fff}
 .plans{overflow:hidden;border:7px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
 .plans>li{display:grid;grid-template-columns:220px minmax(0,1fr)}
 .plans>li+li{border-top:2px solid var(--ink)}
+.fee .normal{flex-basis:100%;color:#e6d6da;font-size:15px;line-height:1.4}
 .fee{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;padding:18px 20px;background:var(--ink);color:#fff}
 .fee h4{font-size:16px;letter-spacing:.12em}
 .fee em{padding:2px 9px;border-radius:5px;background:var(--blush);color:var(--ink);font-size:13px;font-style:normal;font-weight:700}
@@ -579,7 +580,7 @@ const STUDIO = {
 
 // 단가표: 여기만 고치면 첫 페이지와 제작 사례 페이지에 함께 반영됩니다.
 const PLANS = [
-  { name: "STANDARD", tag: "오픈 특가 · 선착순 5건", sub: "", price: "49,000", title: "모바일 최적화 원페이지(1페이지)",
+  { name: "STANDARD", tag: "오픈 특가 · 선착순 5건", sub: "", price: "49,000", normal: "88,000", title: "모바일 최적화 원페이지(1페이지)",
     items: ["제작 기간 3일 · 수정 1회", "PC·모바일 반응형 + 기본 호스팅 연결"] },
   { name: "DELUXE", tag: "추천", sub: "원페이지 확장", price: "129,000", title: "원페이지 확장 구성 (최대 3페이지)",
     items: ["업종 맞춤 섹션 + 예약·지도·SNS 연결", "제작 기간 5일 · 수정 2회", "PC·모바일 반응형 + 기본 호스팅 연결"] },
@@ -758,7 +759,7 @@ $("#year").textContent = new Date().getFullYear();
 
 /* ---------- 단가표: 내용은 js/config.js ---------- */
 $("#plans").innerHTML = PLANS.map(p => `<li${p.tag === "추천" ? ' class="pick"' : ""}>
-  <div class="fee"><h4>${p.name}</h4>${p.tag ? `<em>${p.tag}</em>` : ""}${p.sub ? `<small>${p.sub}</small>` : ""}<strong>${p.price}<i>원</i></strong></div>
+  <div class="fee"><h4>${p.name}</h4>${p.tag ? `<em>${p.tag}</em>` : ""}${p.sub ? `<small>${p.sub}</small>` : ""}<strong>${p.price}<i>원</i></strong>${p.normal ? `<span class="normal">정상가 ${p.normal}원</span>` : ""}</div>
   <div class="what"><b>${p.title}</b><ul>${p.items.map(x => `<li>${x}</li>`).join("")}</ul></div></li>`).join("");
 $("#options").innerHTML = OPTIONS.map(([k, v]) => `<div${k.startsWith("월 관리") ? ' class="on"' : ""}><dt>${k}</dt><dd>${v}원</dd></div>`).join("");
 $("#priceGift").textContent = PRICE_GIFT;
