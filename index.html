@@ -352,6 +352,22 @@ footer dt,footer p{color:#c3b2b6}
 .deal a:hover{background:#43343a}
 .deal a span{color:var(--coral)}
 
+/* 자주 묻는 질문: 단가표 아래 버튼과 faq.html */
+.faq-go{width:100%;margin-top:18px;gap:8px}
+#faq{min-height:calc(100vh - 64px)}
+#faq h1{font-size:clamp(28px,4vw,50px)}
+.faq{max-width:880px;margin-top:clamp(28px,3.4vw,44px);overflow:hidden;border:7px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+.faq details+details{border-top:2px solid var(--ink)}
+.faq summary{position:relative;padding:22px 64px 22px 26px;font:800 20px/1.45 var(--title);letter-spacing:-.02em;list-style:none;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before,.faq summary::after{content:"";position:absolute;right:26px;top:50%;width:18px;height:3px;margin-top:-1.5px;background:var(--red);transition:rotate .2s}
+.faq summary::after{rotate:90deg}
+.faq [open] summary::after{rotate:0deg}
+.faq summary:hover,.faq [open]{background:#fff1ee}
+.faq summary:focus-visible{outline:3px solid var(--red);outline-offset:-5px}
+.faq p{padding:0 26px 26px;font-size:17px;line-height:1.8}
+@media(max-width:560px){.faq summary{padding:19px 52px 19px 18px;font-size:18px}.faq summary::before,.faq summary::after{right:18px}.faq p{padding:0 18px 22px;font-size:16px}}
+
 @media(max-width:1000px){
   .talk{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -605,6 +621,7 @@ footer dt,footer p{color:#c3b2b6}
         </div>
       </div>
       <p class="fine" id="priceNote">도메인 구매 시 연 2만 원대 실비 본인 부담 · 포트폴리오(제작 사례) 비공개 요청 시 사전 협의</p>
+      <a class="btn light faq-go" href="faq.html">자주 묻는 질문 <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
