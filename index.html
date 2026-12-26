@@ -354,6 +354,13 @@ footer dt,footer p{color:#c3b2b6}
 
 /* 자주 묻는 질문: 인스타그램 아래 버튼과 faq.html */
 .faq-go{width:100%;margin-top:68px;gap:8px}
+.price-faq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;margin-top:10px;color:#fff;font-size:16px}
+.price-faq b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.price-faq:hover b{text-decoration-thickness:2px}
+.faq-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;max-width:880px;margin-top:32px}
+.faq-ask p{font:800 22px/1.45 var(--title);letter-spacing:-.02em}
+.foot-faq{display:flex;align-items:center;width:max-content;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:560px){.faq-ask .btn{width:100%}}
 #faq{min-height:calc(100vh - 64px)}
 #faq h1{font-size:clamp(28px,4vw,50px)}
 .faq{max-width:880px;margin-top:clamp(28px,3.4vw,44px);overflow:hidden;border:7px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
@@ -622,6 +629,7 @@ footer dt,footer p{color:#c3b2b6}
         </div>
       </div>
       <p class="fine" id="priceNote">도메인 구매 시 연 2만 원대 실비 본인 부담 · 포트폴리오(제작 사례) 비공개 요청 시 사전 협의</p>
+      <a class="price-faq" href="faq.html">수정·환불·구독이 궁금하다면 <b>자주 묻는 질문 보기 <span aria-hidden="true">→</span></b></a>
     </div>
   </div>
 </section>
@@ -638,7 +646,7 @@ footer dt,footer p{color:#c3b2b6}
       <div><dt>카카오톡</dt><dd><a href="https://pf.kakao.com/_QqlkX/chat" target="_blank" rel="noopener noreferrer">1:1 채팅 상담</a></dd></div>
       <div><dt>인스타그램</dt><dd><a href="https://www.instagram.com/hanstudio.web/" target="_blank" rel="noopener noreferrer">@hanstudio.web</a></dd></div>
     </dl>
-    <p>© <span id="year">2026</span> 한스튜디오</p>
+    <p><a class="foot-faq" href="faq.html">자주 묻는 질문</a>© <span id="year">2026</span> 한스튜디오</p>
   </div>
 </footer>
 
